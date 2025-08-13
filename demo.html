@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loi 59-13 - Assurance Construction</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body class="bg-gray-50">
+    <div id="app">
+        <!-- Header -->
+        <div class="bg-white shadow-sm border-b border-gray-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-16">
+                    <div class="flex items-center space-x-3">
+                        <div class="bg-blue-600 p-2 rounded-lg">
+                            <i data-lucide="file-text" class="text-white w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-xl font-bold text-gray-900">Loi 59-13 - Assurance Construction</h1>
+                            <p class="text-sm text-gray-600">Outil pédagogique pour gestionnaires</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-2 text-sm text-gray-600">
+                        <i data-lucide="users" class="w-4 h-4"></i>
+                        <span>Équipe Assurance</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="bg-white shadow-sm">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex space-x-2 py-4 overflow-x-auto">
+                    <button onclick="showTab('evaluateur')" class="tab-btn active flex items-center space-x-2 px-4 py-3 rounded-lg font-medium transition-all bg-blue-600 text-white shadow-md" data-tab="evaluateur">
+                        <i data-lucide="calculator" class="w-5 h-5"></i>
+                        <span class="hidden sm:block">Évaluateur</span>
+                    </button>
+                    <button onclick="showTab('guides')" class="tab-btn flex items-center space-x-2 px-4 py-3 rounded-lg font-medium transition-all text-gray-600 hover:bg-gray-100" data-tab="guides">
+                        <i data-lucide="book-open" class="w-5 h-5"></i>
+                        <span class="hidden sm:block">Guides</span>
+                    </button>
+                    <button onclick="showTab('exclusions')" class="tab-btn flex items-center space-x-2 px-4 py-3 rounded-lg font-medium transition-all text-gray-600 hover:bg-gray-100" data-tab="exclusions">
+                        <i data-lucide="x-circle" class="w-5 h-5"></i>
+                        <span class="hidden sm:block">Exclusions</span>
+                    </button>
+                    <button onclick="showTab('glossaire')" class="tab-btn flex items-center space-x-2 px-4 py-3 rounded-lg font-medium transition-all text-gray-600 hover:bg-gray-100" data-tab="glossaire">
+                        <i data-lucide="help-circle" class="w-5 h-5"></i>
+                        <span class="hidden sm:block">Glossaire</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <!-- Évaluateur Tab -->
+            <div id="tab-evaluateur" class="tab-content">
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+                        <i data-lucide="calculator" class="mr-3 text-blue-600 w-6 h-6"></i>
+                        Évaluateur d'Assujettissement
+                    </h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                Destination principale
+                            </label>
+                            <select id="destination" onchange="evaluateAssujettissement()" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="">Sélectionner...</option>
+                                <option value="habitation">Habitation pure</option>
+                                <option value="habitation_mixte">Habitation + autres usages</option>
+                                <option value="hotelier">Usage hôtelier/hébergement</option>
+                                <option value="industriel">Usage industriel/commercial</option>
+                                <option value="lieu_culte">Lieu de culte/établissement médical</option>
+                                <option value="sportif">Activités sportives</option>
+                                <option value="gradins">Gradins/tribunes</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                Nombre d'étages
+                            </label>
+                            <input type="number" id="etages" min="0" onchange="evaluateAssujettissement()" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                Superficie couverte totale (m²)
+                            </label>
+                            <input type="number" id="superficie" min="0" onchange="evaluateAssujettissement()" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+
+                        <div id="superficie-autres-container" style="display: none;">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                Superficie autres usages (m²)
+                            </label>
+                            <input type="number" id="superficie-autres" min="0" onchange="evaluateAssujettissement()" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+
+                        <div class="col-span-1 md:col-span-2">
+                            <div class="flex items-center space-x-6 flex-wrap gap-y-2">
+                                <label class="flex items-center">
+                                    <input type="checkbox" id="plusieurs-constructions" onchange="evaluateAssujettissement()" class="mr-2 h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                    Plusieurs constructions
+                                </label>
+                                
+                                <label class="flex items-center">
+                                    <input type="checkbox" id="permis-unique" onchange="evaluateAssujettissement()" class="mr-2 h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                    Permis de construire unique
+                                </label>
+                                
+                                <label class="flex items-center">
+                                    <input type="checkbox" id="compte-etat" onchange="evaluateAssujettissement()" class="mr-2 h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                    Pour compte État/Collectivités
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 p-6 bg-gray-50 rounded-lg" id="evaluation-results">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-semibold">Résultats de l'évaluation</h3>
+                            <div>
+                                <button onclick="saveEvaluation()" class="flex items-center px-3 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors">
+                                    <i data-lucide="save" class="mr-2 w-4 h-4"></i>
+                                    <span>Sauvegarder</span>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Informations du projet -->
+                        <div class="mb-4 p-4 bg-white rounded-lg border border-gray-200">
+                            <h4 class="font-medium text-gray-700 mb-2">Informations du projet</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                                <div>
+                                    <p><span class="font-medium">Nom du projet :</span> <span id="projet-nom" contenteditable="true" class="border-b border-dashed border-gray-300 focus:outline-none focus:border-blue-400 px-1">Nouveau projet</span></p>
+                                    <p><span class="font-medium">Référence :</span> <span id="projet-reference" contenteditable="true" class="border-b border-dashed border-gray-300 focus:outline-none focus:border-blue-400 px-1">REF-</span></p>
+                                </div>
+                                <div>
+                                    <p><span class="font-medium">Date d'évaluation :</span> <span id="projet-date"></span></p>
+                                    <p><span class="font-medium">Version :</span> Loi 59-13 (2016) et Arrêté 3201-24</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- TRC -->
+                        <div id="result-trc" class="mb-4 p-4 rounded-lg border-2 border-dashed border-gray-300">
+                            <div class="flex items-center text-gray-500">
+                                <i data-lucide="help-circle" class="mr-2 w-5 h-5"></i>
+                                <div>
+                                    <strong>Assurance TRC :</strong> Remplissez les champs ci-dessus
+                                    <p class="text-sm mt-1">Complétez les informations pour obtenir l'évaluation</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- RCD -->
+                        <div id="result-rcd" class="p-4 rounded-lg border-2 border-dashed border-gray-300">
+                            <div class="flex items-center text-gray-500">
+                                <i data-lucide="help-circle" class="mr-2 w-5 h-5"></i>
+                                <div>
+                                    <strong>Assurance RCD :</strong> Remplissez les champs ci-dessus
+                                    <p class="text-sm mt-1">Complétez les informations pour obtenir l'évaluation</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Actions supplémentaires -->
+                        <div class="mt-6 flex flex-wrap gap-3 justify-end">
+                            <button onclick="exportPDF()" class="flex items-center px-3 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors">
+                                <i data-lucide="file-down" class="mr-2 w-4 h-4"></i>
+                                <span>Exporter PDF</span>
+                            </button>
+                            <button onclick="printEvaluation()" class="flex items-center px-3 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 transition-colors">
+                                <i data-lucide="printer" class="mr-2 w-4 h-4"></i>
+                                <span>Imprimer</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Guides Tab -->
+            <div id="tab-guides" class="tab-content hidden">
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+                        <i data-lucide="book-open" class="mr-3 text-blue-600 w-6 h-6"></i>
+                        Guide des Assurances Construction
+                    </h2>
+                    <div class="bg-blue-50 p-6 rounded-lg">
+                        <h3 class="text-xl font-bold text-blue-900 mb-4">Assurance Tous Risques Chantier (TRC)</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <h4 class="font-semibold text-blue-800 mb-2">Qui doit s'assurer ? (Art. 157-1)</h4>
+                                <ul class="text-sm text-blue-700 space-y-1 ml-4">
+                                    <li>• <strong>Maître d'ouvrage :</strong> Garantie dommages à l'ouvrage + RC chantier</li>
+                                    <li>• <strong>Architecte/Ingénieur :</strong> RC chantier</li>
+                                    <li>• <strong>Entrepreneurs :</strong> RC chantier</li>
+                                    <li>• <strong>Prestataires de service :</strong> RC chantier</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Exclusions Tab -->
+            <div id="tab-exclusions" class="tab-content hidden">
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+                        <i data-lucide="x-circle" class="mr-3 text-red-600 w-6 h-6"></i>
+                        Exclusions et Limitations
+                    </h2>
+                    <div class="bg-red-50 p-6 rounded-lg">
+                        <h3 class="text-lg font-bold text-red-900 mb-4">Exclusions Générales (Art. 157-19)</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <h4 class="font-semibold text-red-800 mb-2">Ouvrages exclus pour TRC et RCD :</h4>
+                                <ul class="text-sm text-red-700 space-y-1">
+                                    <li>✗ Ouvrages pour compte État/Collectivités</li>
+                                    <li>✗ Ouvrages maritimes, fluviaux, lacustres</li>
+                                    <li>✗ Équipements d'infrastructure</li>
+                                    <li>✗ Ouvrages d'art (ponts, barrages, etc.)</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Glossaire Tab -->
+            <div id="tab-glossaire" class="tab-content hidden">
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+                        <i data-lucide="help-circle" class="mr-3 text-purple-600 w-6 h-6"></i>
+                        Glossaire et Références
+                    </h2>
+                    <div class="bg-purple-50 p-4 rounded-lg">
+                        <h4 class="font-semibold text-purple-800 mb-2">Maître de l'ouvrage</h4>
+                        <p class="text-sm text-purple-700">
+                            Personne physique ou morale pour le compte de laquelle les travaux sont exécutés. 
+                            Propriétaire de l'ouvrage à construire.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="bg-white border-t border-gray-200 mt-12">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+                <div class="text-center text-sm text-gray-600">
+                    <p>Outil basé sur la Loi 59-13 du 25 août 2016 - Code des Assurances (Articles 157-1 à 157-25)</p>
+                    <p class="mt-1">Pour usage interne - Équipe Gestion des Assurances Construction</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab functionality
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+            });
+            
+            // Remove active class from all buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white', 'shadow-md');
+                btn.classList.add('text-gray-600', 'hover:bg-gray-100');
+            });
+            
+            // Show selected tab
+            document.getElementById('tab-' + tabName).classList.remove('hidden');
+            
+            // Add active class to selected button
+            const activeBtn = document.querySelector(`[data-tab="${tabName}"]`);
+            activeBtn.classList.add('bg-blue-600', 'text-white', 'shadow-md');
+            activeBtn.classList.remove('text-gray-600', 'hover:bg-gray-100');
+        }
+
+        // Show/hide superficie autres usages field
+        document.getElementById('destination').addEventListener('change', function() {
+            const container = document.getElementById('superficie-autres-container');
+            if (this.value === 'habitation_mixte') {
+                container.style.display = 'block';
+            } else {
+                container.style.display = 'none';
+            }
+        });
+
+        // Evaluation logic
+        function evaluateAssujettissement() {
+            const destination = document.getElementById('destination').value;
+            const etages = parseInt(document.getElementById('etages').value) || 0;
+            const superficie = parseInt(document.getElementById('superficie').value) || 0;
+            const superficieAutres = parseInt(document.getElementById('superficie-autres').value) || 0;
+            const compteEtat = document.getElementById('compte-etat').checked;
+            const plusieursConstructions = document.getElementById('plusieurs-constructions').checked;
+            const permisUnique = document.getElementById('permis-unique').checked;
+
+            let result = { assujetti: false, raison: '', reference: '' };
+
+            // Exclusions générales
+            if (compteEtat) {
+                result = {
+                    assujetti: false,
+                    raison: "Exclusion - Ouvrage construit pour le compte de l'État ou des collectivités territoriales",
+                    reference: "Article 157-19, alinéa 1°"
+                };
+            }
+            // Habitation pure
+            else if (destination === 'habitation') {
+                if (etages > 3 || superficie > 800) {
+                    result = {
+                        assujetti: true,
+                        raison: "Habitation avec plus de 3 étages ou superficie > 800 m²",
+                        reference: "Article 157-18, alinéa 1°"
+                    };
+                }
+            }
+            // Habitation mixte
+            else if (destination === 'habitation_mixte') {
+                if (etages > 3 || superficie > 800 || superficieAutres > 400) {
+                    result = {
+                        assujetti: true,
+                        raison: "Habitation mixte dépassant les seuils",
+                        reference: "Article 157-18, alinéa 2°"
+                    };
+                }
+            }
+            // Autres usages
+            else if (['hotelier', 'industriel', 'commercial', 'lieu_culte', 'sportif', 'gradins'].includes(destination) && superficie > 400) {
+                result = {
+                    assujetti: true,
+                    raison: "Usage spécialisé avec superficie > 400 m²",
+                    reference: "Article 157-18, alinéas 3° à 7°"
+                };
+            }
+            // Chantier avec plusieurs constructions
+            else if (plusieursConstructions && permisUnique) {
+                result = {
+                    assujetti: true,
+                    raison: "Chantier comportant plusieurs constructions avec permis unique",
+                    reference: "Article 157-18, dernier alinéa"
+                };
+            }
+
+            if (!result.assujetti && destination) {
+                result = {
+                    assujetti: false,
+                    raison: "Ne respecte pas les critères d'assujettissement",
+                    reference: "Article 157-18"
+                };
+            }
+
+            updateResults(result);
+        }
+
+        function updateResults(result) {
+            const trcResult = document.getElementById('result-trc');
+            const rcdResult = document.getElementById('result-rcd');
+
+            if (result.raison) {
+                const color = result.assujetti ? 'text-green-700 border-green-300' : 'text-red-700 border-red-300';
+                const icon = result.assujetti ? 'check-circle' : 'x-circle';
+                const status = result.assujetti ? 'OBLIGATOIRE' : 'NON OBLIGATOIRE';
+
+                trcResult.className = `mb-4 p-4 rounded-lg border-2 border-dashed ${color}`;
+                trcResult.innerHTML = `
+                    <div class="flex items-center">
+                        <i data-lucide="${icon}" class="mr-2 w-5 h-5"></i>
+                        <div>
+                            <strong>Assurance TRC :</strong> ${status}
+                            <p class="text-sm mt-1">${result.raison}</p>
+                            <p class="text-xs mt-1 font-medium">Référence : ${result.reference}</p>
+                        </div>
+                    </div>
+                `;
+
+                rcdResult.className = `p-4 rounded-lg border-2 border-dashed ${color}`;
+                rcdResult.innerHTML = `
+                    <div class="flex items-center">
+                        <i data-lucide="${icon}" class="mr-2 w-5 h-5"></i>
+                        <div>
+                            <strong>Assurance RCD :</strong> ${status}
+                            <p class="text-sm mt-1">${result.raison}</p>
+                            <p class="text-xs mt-1 font-medium">Référence : ${result.reference}</p>
+                        </div>
+                    </div>
+                `;
+
+                // Recreate icons
+                lucide.createIcons();
+            }
+        }
+
+        // Save evaluation to localStorage
+        function saveEvaluation() {
+            const evaluationData = {
+                projetNom: document.getElementById('projet-nom').textContent,
+                projetReference: document.getElementById('projet-reference').textContent,
+                projetDate: document.getElementById('projet-date').textContent,
+                destination: document.getElementById('destination').value,
+                etages: document.getElementById('etages').value,
+                superficie: document.getElementById('superficie').value,
+                superficieAutres: document.getElementById('superficie-autres').value,
+                compteEtat: document.getElementById('compte-etat').checked,
+                plusieursConstructions: document.getElementById('plusieurs-constructions').checked,
+                permisUnique: document.getElementById('permis-unique').checked,
+                timestamp: new Date().toISOString()
+            };
+
+            const evaluations = JSON.parse(localStorage.getItem('evaluations') || '[]');
+            evaluations.push(evaluationData);
+            localStorage.setItem('evaluations', JSON.stringify(evaluations));
+            
+            showNotification('Évaluation sauvegardée avec succès !', 'success');
+        }
+
+        // Load evaluations from localStorage (feature for future implementation)
+        function loadEvaluations() {
+            const evaluations = JSON.parse(localStorage.getItem('evaluations') || '[]');
+            return evaluations;
+        }
+
+        // Export to PDF
+        function exportPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // PDF Header
+            doc.setFontSize(20);
+            doc.text('Évaluation Assurance Construction', 20, 20);
+            doc.text('Loi 59-13 - Maroc', 20, 30);
+            
+            // Project info
+            doc.setFontSize(12);
+            const projectName = document.getElementById('projet-nom').textContent;
+            const projectRef = document.getElementById('projet-reference').textContent;
+            const projectDate = document.getElementById('projet-date').textContent;
+            
+            doc.text(`Projet: ${projectName}`, 20, 50);
+            doc.text(`Référence: ${projectRef}`, 20, 60);
+            doc.text(`Date: ${projectDate}`, 20, 70);
+            
+            // Evaluation data
+            const destination = document.getElementById('destination').value;
+            const etages = document.getElementById('etages').value;
+            const superficie = document.getElementById('superficie').value;
+            
+            doc.text('Caractéristiques du projet:', 20, 90);
+            doc.text(`- Destination: ${getDestinationLabel(destination)}`, 25, 100);
+            doc.text(`- Nombre d'étages: ${etages}`, 25, 110);
+            doc.text(`- Superficie couverte: ${superficie} m²`, 25, 120);
+            
+            // Results
+            const trcElement = document.getElementById('result-trc');
+            const rcdElement = document.getElementById('result-rcd');
+            
+            doc.text('Résultats:', 20, 140);
+            if (trcElement.querySelector('strong')) {
+                const trcText = trcElement.textContent.replace(/\s+/g, ' ').trim();
+                const lines = doc.splitTextToSize(trcText, 170);
+                doc.text(lines, 25, 150);
+            }
+            
+            doc.save(`evaluation-${projectRef}-${new Date().toISOString().split('T')[0]}.pdf`);
+            showNotification('PDF exporté avec succès !', 'success');
+        }
+
+        // Print evaluation
+        function printEvaluation() {
+            const printContent = document.getElementById('evaluation-results').innerHTML;
+            const printWindow = window.open('', '', 'width=800,height=600');
+            
+            printWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Évaluation Assurance Construction</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; margin: 20px; }
+                        .print-header { text-align: center; margin-bottom: 30px; }
+                        .print-header h1 { color: #1d4ed8; margin-bottom: 5px; }
+                        .print-header h2 { color: #374151; font-weight: normal; }
+                        .border-dashed { border: 2px dashed #d1d5db; }
+                        .text-green-700 { color: #15803d; }
+                        .text-red-700 { color: #b91c1c; }
+                        .border-green-300 { border-color: #86efac; }
+                        .border-red-300 { border-color: #fca5a5; }
+                        .rounded-lg { border-radius: 8px; }
+                        .p-4 { padding: 16px; }
+                        .mb-4 { margin-bottom: 16px; }
+                        .bg-white { background-color: white; }
+                        .border { border: 1px solid #d1d5db; }
+                        .font-medium { font-weight: 500; }
+                        .text-sm { font-size: 14px; }
+                        .text-xs { font-size: 12px; }
+                        .grid { display: grid; }
+                        .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+                        .gap-4 { gap: 16px; }
+                        button { display: none; }
+                    </style>
+                </head>
+                <body>
+                    <div class="print-header">
+                        <h1>Évaluation Assurance Construction</h1>
+                        <h2>Loi 59-13 - Code des Assurances - Maroc</h2>
+                        <p>Date d'impression: ${new Date().toLocaleDateString('fr-FR')}</p>
+                    </div>
+                    ${printContent}
+                    <div style="margin-top: 40px; font-size: 12px; color: #666; text-align: center;">
+                        Document généré par l'outil d'évaluation - Équipe Assurance Construction
+                    </div>
+                </body>
+                </html>
+            `);
+            
+            printWindow.document.close();
+            printWindow.focus();
+            setTimeout(() => {
+                printWindow.print();
+                printWindow.close();
+            }, 500);
+        }
+
+        // Helper function to get destination label
+        function getDestinationLabel(destination) {
+            const labels = {
+                'habitation': 'Habitation pure',
+                'habitation_mixte': 'Habitation + autres usages',
+                'hotelier': 'Usage hôtelier/hébergement',
+                'industriel': 'Usage industriel/commercial',
+                'lieu_culte': 'Lieu de culte/établissement médical',
+                'sportif': 'Activités sportives',
+                'gradins': 'Gradins/tribunes'
+            };
+            return labels[destination] || destination;
+        }
+
+        // Notification system
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            const bgColor = type === 'success' ? 'bg-green-500' : type === 'error' ? 'bg-red-500' : 'bg-blue-500';
+            
+            notification.className = `fixed top-4 right-4 ${bgColor} text-white px-6 py-3 rounded-lg shadow-lg z-50 transform transition-all duration-300`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.transform = 'translateX(100%)';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize Lucide icons
+            lucide.createIcons();
+
+            // Initialize date
+            document.getElementById('projet-date').textContent = new Date().toLocaleDateString('fr-FR');
+
+            // Set initial tab
+            showTab('evaluateur');
+        });
+    </script>
+</body>
+</html>
+    </script>
+</body>
+</html>
